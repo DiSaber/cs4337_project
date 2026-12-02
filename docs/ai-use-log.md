@@ -4,6 +4,44 @@ Record a concise entry for each completed AI-assisted feature or task: date, tas
 assistance used, and review or verification performed. Exact conversations and responses
 do not need to be included.
 
+## 2026-12-02: Report LaTeX conversion (T029 part)
+
+- Task: Convert the students' Google Docs report draft to LaTeX and tidy its layout.
+- Assistance: Claude Code typeset the draft in `docs/report/report.tex` (two columns,
+  booktabs tables, roles on the front page) and redrew both figures from recorded
+  results with `docs/report/figures/make_figures.py`. It fixed spelling only
+  ("Sisourauth", "Developement", "NVDIA", "interference" for "inference") and added
+  figure captions and two table titles. At the students' request it split the opening
+  section into Introduction (first paragraph) and Project Overview without changing the
+  text, completed the references (YOLO and COCO papers, YOLOv5 v7.0 release, the BDD100K
+  mirror actually used, the Colab notebook) and added the notebook link to the front
+  page. It did not write or rewrite report prose.
+- Verification: Every number in the draft was checked against `results/experiments.md`
+  and `results/comparison.md`; the PDF builds without errors and was rendered and
+  inspected. It is 4 pages, so students still need to cut it to 3.
+
+## 2026-11-12: Slide deck draft (T032 part)
+
+- Task: Turn the presentation outline into an editable PowerPoint deck for Google Slides.
+- Assistance: Claude Code generated `docs/presentation/slides.pptx` (11 slides) from
+  `docs/presentation/slides.md`: short factual slide text, a native per-class chart,
+  diagrams, gray placeholder images where the run images go, and speaker notes with a
+  `[NAME]` placeholder, target time and key facts. No spoken script was written.
+- Verification: Numbers checked against `results/experiments.md` and
+  `results/comparison.md`; the file passed the pptx skill's validator, and every slide was
+  rendered and inspected for overflow. Not yet opened in Google Slides. Real images,
+  speakers, rehearsal and recording are still pending.
+
+## 2026-11-11: Presentation outline (T032 part)
+
+- Task: Draft the presentation structure from measured results.
+- Assistance: Claude Code wrote `docs/presentation/slides.md`: 11 slides covering the
+  four rubric questions, with sources for every number, example image paths and
+  suggested wording marked `SAMPLE:` for the students to rewrite.
+- Verification: Numbers were copied from `results/experiments.md` and
+  `results/comparison.md` (D6 numbers from the D6 branch); the YOLOv5 license was
+  checked against the pinned source. Slides, rehearsal and recording are not done.
+
 ## 2026-11-11: Final held-out test (T027)
 
 - Task: Run the one selected test evaluation and record it.
@@ -12,6 +50,17 @@ do not need to be included.
 - Verification: The selection checks passed from a clean commit; all 1,000 test
   images were processed with no undefined values; numbers were copied from
   `metrics.json`. The test set was used once.
+
+## 2026-11-11: Course deliverables checklist (T028) and README refresh
+
+- Task: Track FR-001–036 status, roles, links, deadlines and submission evidence;
+  bring the README up to date with D1–D5.
+- Assistance: Claude Code drafted `docs/course-deliverables.md` from the
+  specification's requirements and recorded course sources, and rewrote the README
+  status and command overview.
+- Verification: Each FR status was checked against merged evidence (24 done, 3
+  partial, 9 pending, totalling 36). Names, roles, the report submitter and the
+  hosting question are left for the team; nothing was sent or uploaded.
 
 ## 2026-11-11: D6 selection checks, comparison and selection (T024–T026)
 
