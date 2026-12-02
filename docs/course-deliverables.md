@@ -5,7 +5,7 @@ the evidence. "Done" means repository work with evidence; uploads, messages and
 access changes are student actions and stay pending until someone does them and
 records proof here. Last updated 2026-12-02.
 
-**Required requirements satisfied: 28 / 36.** This counts requirements, not effort or
+**Required requirements satisfied: 32 / 36.** This counts requirements, not effort or
 grading credit. Optional FR-037–039 are tracked separately and never count toward
 the total.
 
@@ -26,7 +26,7 @@ the total.
 | --- | --- | --- | --- |
 | Report PDF upload | December 2, 2026, 11:59 p.m. (displayed) | Saved `Submit-ProjectReport.htm` | Timezone not established; check Canvas before relying on it |
 | Presentation slides and video (YouTube link in Canvas comments) | November 25, 2026 | Team (Marc Benamou, 2026-11-12); Canvas presentation assignment text | Canvas text prints "November 25, 2025" (likely a stale year) and says "no extensions"; confirm in Canvas |
-| Top 10 audience responses | Not given | Presentation rubric | Check Canvas once peer feedback opens |
+| Top 10 audience responses | Not given | Presentation rubric | Feedback finished; no questions received |
 
 ## Links and access
 
@@ -82,10 +82,10 @@ action not yet done).
 | 030 | This checklist | D7 | done | This file |
 | 031 | One team member uploads the PDF on time | D7 | pending | Student action |
 | 032 | Hosting/account conflict resolved with instructor | D7 | pending | See above; student action |
-| 033 | 5–10 minute presentation recording | D8 | pending | Outline in `docs/presentation/slides.md`; final deck `docs/presentation/slides.pptx`; recording is student work |
-| 034 | Readable slides, audible speech, rehearsal review | D8 | pending | Student action |
-| 035 | Slides in Canvas, Unlisted YouTube link, incognito test | D8 | pending | Student action |
-| 036 | Top 10 audience questions answered | D8 | pending | After peer feedback |
+| 033 | 5–10 minute presentation recording | D8 | done | Recorded by the team ([YouTube](https://www.youtube.com/watch?v=FODRa3Ud6s8)); deck `docs/presentation/slides.pptx` |
+| 034 | Readable slides, audible speech, rehearsal review | D8 | done | Team review before upload (reported by Marc Benamou, 2026-12-02) |
+| 035 | Slides in Canvas, Unlisted YouTube link, incognito test | D8 | done | Uploaded with the link in Canvas comments (reported by Marc Benamou, 2026-12-02) |
+| 036 | Top 10 audience questions answered | D8 | done | Peer feedback finished; the team received no questions to answer (reported by Marc Benamou, 2026-12-02) |
 
 Count: done 25 (001–014, 016–025, 030), partial 3 (015, 028, 029), pending 8 (026,
 027, 031–036); 25 + 3 + 8 = 36.
@@ -105,6 +105,8 @@ screenshot location):
 
 - Report upload: _pending_
 - Instructor access confirmation: _pending_
-- Slides upload: _pending_
-- YouTube link in comments and incognito playback check: _pending_
-- Top 10 responses: _pending_
+- Slides upload: done by the team (reported by Marc Benamou, 2026-12-02)
+- YouTube link in comments and incognito playback check: done; link
+  https://www.youtube.com/watch?v=FODRa3Ud6s8 (reported by Marc Benamou, 2026-12-02)
+- Top 10 responses: feedback period finished with no questions received, so none were
+  answered (reported by Marc Benamou, 2026-12-02)
