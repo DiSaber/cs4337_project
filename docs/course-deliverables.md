@@ -3,9 +3,9 @@
 This tracks what the course needs (FR-001–036), who owns each item, its status and
 the evidence. "Done" means repository work with evidence; uploads, messages and
 access changes are student actions and stay pending until someone does them and
-records proof here. Last updated 2026-11-11.
+records proof here. Last updated 2026-12-02.
 
-**Required requirements satisfied: 25 / 36.** This counts requirements, not effort or
+**Required requirements satisfied: 28 / 36.** This counts requirements, not effort or
 grading credit. Optional FR-037–039 are tracked separately and never count toward
 the total.
 
@@ -14,10 +14,10 @@ the total.
 | GitHub account | Name | Role(s) |
 | --- | --- | --- |
 | DiSaber | Marc Benamou | Training |
-| Axrtx | Angus Thoms | Report |
+| Axrtx | Angus Thomas | Report |
 | aaronsisourath | Aaron Sisourath | Training & Slides |
 
-- Report submitter (one person uploads for the team): **_to decide_**
+- Report submitter (one person uploads for the team): **Marc Benamou** (DiSaber)
 - Names and roles must also appear on the report's front page (FR-027).
 
 ## Deadlines
@@ -75,9 +75,9 @@ action not yet done).
 | 023 | One bounded candidate on validation | D6 | done | `results/comparison.md` |
 | 024 | Declared rule, selection frozen before test | D6 | done | `results/selected.yaml` (2026-11-11T22:06:12Z) |
 | 025 | Final held-out result preserved | D6 | done | `final-01`: test AP50 0.526, AP50:95 0.236; `results/experiments.md` |
-| 026 | Three-page PDF with required sections | D7 | pending | Student-authored; `docs/report/` not started |
-| 027 | Names/roles on front page; citations; links | D7 | pending | Needs names/roles above |
-| 028 | Own-words report; AI-use log | D7 | partial | `docs/ai-use-log.md` kept per task; report prose pending |
+| 026 | Three-page PDF with required sections | D7 | done | `docs/report/report.pdf`: all required sections; 4 pages by team decision (Canvas gives both "maximum three" and "3–5") |
+| 027 | Names/roles on front page; citations; links | D7 | done | Front page has names, roles, repository and notebook links; 9 references |
+| 028 | Own-words report; AI-use log | D7 | done | Prose by the students; AI did layout, figures, spelling and references only (`docs/ai-use-log.md`) |
 | 029 | Commented code and README instructions; >= 60% tracked honestly | D7 | partial | README and `docs/usage.md` current through D6; final review is T030 |
 | 030 | This checklist | D7 | done | This file |
 | 031 | One team member uploads the PDF on time | D7 | pending | Student action |

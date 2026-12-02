@@ -1,0 +1,470 @@
+% CS 4337 project report. Build from this folder:
+%   pdflatex report.tex && pdflatex report.tex
+% Figures are redrawn by figures/make_figures.py from the recorded results.
+\documentclass[10pt,letterpaper,twocolumn]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=0.65in,columnsep=0.25in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage[compact]{titlesec}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+\titlespacing*{\section}{0pt}{1.0ex plus .3ex}{0.5ex}
+\titlespacing*{\subsection}{0pt}{0.8ex plus .2ex}{0.3ex}
+\titleformat*{\section}{\large\bfseries}
+\titleformat*{\subsection}{\normalsize\bfseries}
+\setlength{\parskip}{0.25em}
+\setlength{\parindent}{0pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\renewcommand{\arraystretch}{1.05}
+\urlstyle{same}
+
+\hypersetup{pdftitle={Driving Scene Object Detection Using YOLOv5},
+  pdfauthor={Angus Thomas, Marc Benamou, Aaron Sisourath}}
+
+\begin{document}
+
+\twocolumn[
+\begin{center}
+  {\LARGE\bfseries Driving Scene Object Detection Using YOLOv5\par}
+  \vspace{0.6em}
+  {\large Angus Thomas \quad Marc Benamou \quad Aaron Sisourath\par}
+  \vspace{0.3em}
+  CS 4337 -- Computer Vision \;|\; Texas State University \;|\; Fall 2026 \;|\; Type 1 -- Implementation Project\par
+  \vspace{0.2em}
+  GitHub repository: \url{https://github.com/DiSaber/cs4337_project} \;|\; Colab notebook:
+  \href{https://github.com/DiSaber/cs4337_project/blob/main/notebooks/t015_baseline_colab.ipynb}{\texttt{notebooks/t015\_baseline\_colab.ipynb}}\par
+  \vspace{0.2em}
+  {\small\textbf{Roles:} Angus Thomas -- Project Report and Documentation;
+  Marc Benamou -- Model Training and Presentation Development;
+  Aaron Sisourath -- Presentation Development and Speaker Notes\par}
+\end{center}
+\vspace{0.8em}
+]
+
+\section{Introduction}
+
+Computer vision has become an important part of modern transportation, particularly in
+autonomous vehicles and advanced driver-assistance systems. These technologies rely on the
+ability to identify objects within their surroundings, including other vehicles, pedestrians, and
+traffic signals. However, accurately detecting these objects can be challenging due to changes in
+lighting, weather conditions, object size, and crowded environments.
+
+\section{Project Overview}
+
+The objective of this project was to implement and evaluate an object detection system capable
+of identifying three important object categories within dashcam images: cars, pedestrians, and
+traffic lights. Rather than developing an entirely new deep learning architecture, we used an
+existing pretrained object detection model, YOLOv5s, and fine-tuned it using a subset of the
+Berkeley DeepDrive dataset (BDD100K).
+
+Our primary goal was to understand how an existing computer vision model could be adapted to
+a real-world application while maintaining a reasonable balance between detection accuracy and
+computational efficiency. We also investigated whether increasing the input image resolution
+would improve the detection of smaller objects and whether the improvement would justify the
+additional processing time.
+
+The project involved dataset preparation, model training, image inference, quantitative
+evaluation, and qualitative analysis of successful and unsuccessful detections. Although the
+resulting model is not intended for deployment in an autonomous vehicle, it demonstrates the
+capabilities and limitations of a relatively lightweight object detection system.
+
+\section{Methodology}
+
+\subsection{Data Selection and Preparation}
+
+We selected BDD100K because it contains approximately 100,000 dashcam keyframes collected
+under a variety of driving conditions. The dataset includes urban roads, highways, different
+lighting conditions, and varying levels of traffic congestion. These characteristics make it
+appropriate for evaluating object detection in realistic driving environments.
+
+We used the 2018 per-image annotations and restricted the project to three target classes: car,
+pedestrian, and traffic light. Other categories, including trucks, buses, bicycles, and traffic signs,
+were excluded from the target annotations.
+
+Due to computational and time constraints, we constructed a subset containing 7,000 images.
+The dataset was divided into training, validation, and held-out testing partitions.
+
+\begin{table}[t]
+  \centering\small
+  \caption{Dataset distribution and annotated objects}
+  \label{tab:dataset}
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    Partition & Images & Cars & Pedestrians & Traffic Lights \\
+    \midrule
+    Training   & 5,000 & 51,500 & 6,481 & 12,909 \\
+    Validation & 1,000 & 10,607 & 1,232 & 2,671 \\
+    Testing    & 1,000 & 10,240 & 1,249 & 2,665 \\
+    \midrule
+    Total      & 7,000 & 72,347 & 9,962 & 18,245 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+An important challenge during dataset preparation was preventing data leakage. Images
+originating from the same recording session can contain nearly identical objects and
+backgrounds. If these images appear in both the validation and testing sets, the resulting
+evaluation may overestimate the model's ability to generalize.
+
+During the initial preparation process, we identified 121 recording sessions that appeared across
+the validation and testing partitions. To address this issue, we rebuilt the dataset before training
+and enforced a rule allowing only one image per recording session. The corrected dataset was
+identified as \texttt{bdd-subset-v2}.
+
+The preparation pipeline also filtered irrelevant object categories, checked for duplicate image
+content, handled invalid bounding boxes, and converted annotations into the YOLO training
+format. Images containing no target objects were retained as negative examples.
+
+\subsection{Model Architecture}
+
+The model selected for this project was YOLOv5s version 7.0. YOLO, which stands for You
+Only Look Once, is a single-stage object detection architecture designed to identify and localize
+multiple objects within an image efficiently.
+
+YOLOv5s was selected because it is a relatively lightweight model that provides a practical
+balance between accuracy and computational requirements. This was particularly important
+because the project relied on freely available GPU resources and desktop CPU hardware.
+
+Instead of training the model from randomly initialized weights, we used pretrained COCO
+weights and applied transfer learning. Transfer learning allows the model to reuse previously
+learned visual features, such as edges, shapes, textures, and object patterns.
+
+The original detection head was modified from 80 COCO object categories to the three
+categories required by our project. The resulting training architecture contained approximately
+7.03 million parameters across 214 layers.
+
+The model predicts bounding boxes, object confidence scores, and class information.
+Non-maximum suppression (NMS) is used during inference to remove redundant overlapping
+predictions.
+
+For traffic lights, the system detects the physical traffic light rather than determining whether its
+current state is red, yellow, or green.
+
+\subsection{Implementation Pipeline}
+
+The implementation was organized into several stages to improve reproducibility and simplify
+debugging.
+
+The first stage synchronized the required model source code, pretrained weights, and dataset
+assets. The second stage prepared the dataset, verified annotations, and checked the integrity of
+the training and evaluation partitions.
+
+The third stage trained YOLOv5s using the prepared dataset and recorded training metrics and
+model checkpoints. The final stages performed inference and evaluated detection accuracy and
+processing speed.
+
+Python was used as the primary programming language, with PyTorch providing the deep
+learning framework. OpenCV supported image processing, while NumPy and pandas were used
+for numerical operations and experimental data management. The pycocotools library supported
+COCO-standard object detection evaluation.
+
+The project also recorded configuration files, source revisions, dataset manifests, and SHA-256
+hashes for important assets. This allows team members to identify the exact resources used
+during an experiment and improves reproducibility.
+
+\section{Experimental Setup}
+
+\subsection{Training Configuration}
+
+Model training was conducted using Google Colab with an NVIDIA Tesla T4 GPU. The baseline
+experiment was identified as \texttt{baseline-01} and successfully completed all 20 training epochs.
+
+The training configuration is summarized below.
+
+\begin{table}[t]
+  \centering\small
+  \caption{Training configuration}
+  \label{tab:config}
+  \begin{tabularx}{\columnwidth}{@{}lX@{}}
+    \toprule
+    Parameter & Configuration \\
+    \midrule
+    Model             & YOLOv5s v7.0 \\
+    Initial weights   & Pretrained COCO weights \\
+    Training images   & 5,000 \\
+    Validation images & 1,000 \\
+    Input Resolution  & $640 \times 640$ \\
+    Batch size        & 8 \\
+    Epochs            & 20 \\
+    Optimizer         & Stochastic Gradient Descent \\
+    Initial learning rate & 0.01 \\
+    Momentum          & 0.937 \\
+    Weight Decay      & 0.0005 \\
+    Random Seed       & 4337 \\
+    GPU               & NVIDIA Tesla T4 \\
+    Training Duration & 0.8242 hours \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Data augmentation was used to introduce additional variation into the training images. The
+selected augmentations included horizontal flipping and adjustments to hue, saturation, and
+brightness. Horizontal flipping was applied with a probability of 0.5. More complex
+augmentation methods, including mosaic and mixup, were disabled.
+
+The training process took approximately 49.5 minutes, which was considerably below the
+allocated eight-hour GPU budget.
+
+Two model checkpoints were retained: \texttt{best.pt} and \texttt{last.pt}. The best checkpoint was selected using
+a weighted validation fitness function that assigned 10\% of its weight to mAP@50 and 90\% to
+mAP@50:95. The selected checkpoint occurred at epoch index 16.
+
+\subsection{Evaluation Metrics}
+
+Several metrics were used to evaluate the performance of the trained model. Precision measures
+the proportion of predicted objects that correspond to actual labeled objects. Higher precision
+indicates fewer incorrect detections. Recall measures the proportion of labeled objects that are
+successfully detected. Higher recall indicates fewer missed objects. Intersection over Union
+(IoU) measures the overlap between a predicted bounding box and its corresponding
+ground-truth bounding box. Mean Average Precision at an IoU threshold of 0.50, or mAP@50, evaluates
+detection performance across the three object categories using a minimum overlap threshold of
+50\%. The stricter mAP@50:95 metric averages performance across IoU thresholds ranging from
+0.50 to 0.95. This provides a more comprehensive assessment of bounding-box localization
+accuracy. Precision and recall were evaluated using a fixed confidence threshold of 0.25 and an
+IoU threshold of 0.50. To verify the evaluation implementation, we manually reviewed four
+images and counted correct detections, missed objects, incorrect predictions, and duplicate
+bounding boxes. The manual counts agreed with the evaluation code. Inference speed was
+measured using 100 images with a batch size of one. Timing included image resizing, model
+inference, and non-maximum suppression.
+
+\section{Results and Discussion}
+
+\subsection{Training Performance}
+
+The training results demonstrated a substantial improvement in detection performance
+throughout the experiment. At epoch index 0, the model achieved a validation mAP@50 of
+0.23129 and a mAP@50:95 of approximately 0.08849. By epoch index 16, these values had
+increased to 0.52017 and 0.23976, respectively. Training losses also decreased throughout the
+experiment. Bounding-box loss decreased from 0.08457 to 0.03490, while classification loss
+decreased from 0.01416 to 0.00083. These results indicate that the model learned relevant
+features from the prepared driving dataset. However, improvements became smaller during the
+later epochs, and the final checkpoint did not outperform the selected best checkpoint.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/training_curve.pdf}
+  \caption{Validation mAP@50 and mAP@50:95 by epoch index for \texttt{baseline-01}.}
+  \label{fig:training}
+\end{figure}
+
+\subsection{Final Object Detection Performance}
+
+After completing model selection and the input resolution experiment, we evaluated the final
+model on the held-out testing dataset.
+
+\begin{table}[t]
+  \centering\small
+  \caption{Final Evaluation Results}
+  \label{tab:final}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Metric & Result \\
+    \midrule
+    Validation mAP@50    & 0.521 \\
+    Validation mAP@50:95 & 0.239 \\
+    Test mAP@50          & 0.526 \\
+    Test Precision       & 0.624 \\
+    Test recall          & 0.607 \\
+    CPU inference latency & 26.5 ms \\
+    Test mAP@50:95       & 0.236 \\
+    Approximate throughput & 38 images/second \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The similarity between the validation and testing results suggests that the validation performance
+was not overly optimistic. The model achieved slightly higher mAP@50 on the testing dataset,
+while the stricter mAP@50:95 remained relatively consistent. The final precision of 62.4\%
+indicates that a majority of predicted detections were correct at the selected operating point. The
+recall of 60.7\% indicates that the model successfully detected approximately three-fifths of the
+labeled target objects. Although these results demonstrate that the system is functional, the
+remaining missed detections and false predictions represent significant limitations for
+safety-critical applications.
+
+\begin{table}[t]
+  \centering\small
+  \caption{Test performance by object category}
+  \label{tab:perclass}
+  \begin{tabular}{@{}lc@{}}
+    \toprule
+    Object Category & AP@50:95 \\
+    \midrule
+    Car           & 0.367 \\
+    Pedestrian    & 0.192 \\
+    Traffic Light & 0.150 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Cars achieved the strongest detection performance. One possible explanation is that cars were
+considerably more common in the training dataset and frequently occupied larger portions of the
+image. Pedestrians and traffic lights were more difficult to detect because they often appeared as
+small or partially obscured objects. Traffic lights were particularly challenging when located far
+from the camera or affected by glare.
+
+\subsection{Input Resolution Experiment}
+
+An additional experiment was conducted to investigate whether increasing the input image
+resolution would improve detection performance. The same trained checkpoint and validation
+dataset were evaluated using input resolutions of $640 \times 640$ and $960 \times 960$. This allowed the
+effect of inference resolution to be examined without introducing differences in model training.
+Before conducting the experiment, we established two requirements for adopting the larger
+resolution. The mAP@50:95 improvement needed to be at least 0.005, and inference latency
+could not exceed 1.5 times the baseline latency.
+
+\begin{table}[t]
+  \centering\small
+  \caption{Input resolution experiment (validation)}
+  \label{tab:resolution}
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    Metric & $640 \times 640$ & $960 \times 960$ \\
+    \midrule
+    Overall mAP@50:95        & 0.239   & 0.262 \\
+    Small-object AP@50:95    & 0.097   & 0.141 \\
+    CPU inference latency & 26.4 ms & 50.5 ms \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/resolution_comparison.pdf}
+  \caption{Detection accuracy and CPU latency by input resolution.}
+  \label{fig:resolution}
+\end{figure}
+
+Increasing the input resolution improved overall mAP@50:95 by 0.023, equivalent to an
+improvement of 2.3 percentage points.
+
+Small-object detection improved from 0.097 to 0.141, representing a relative improvement of
+approximately 45.4\%. This supports the expectation that higher-resolution images preserve more
+visual information about distant objects.
+
+However, inference latency increased by a factor of approximately 1.91. Although the larger
+resolution satisfied the accuracy requirement, it failed the processing-speed requirement.
+Consequently, the $640 \times 640$ resolution was retained for the final model, and the held-out test set
+was evaluated after this decision was made.
+
+\subsection{Qualitative Analysis}
+
+In addition to numerical evaluation, we examined individual detection outputs to better
+understand the strengths and weaknesses of the model.
+
+The model successfully detected multiple vehicles in ordinary driving scenes, including
+situations containing several nearby cars. These examples demonstrated that the model could
+identify relevant objects and generate meaningful bounding boxes.
+
+However, several failure cases were observed. In one crowded nighttime scene, the model
+missed 10 out of 18 pedestrians. In another nighttime scene affected by windshield glare, it
+missed five out of six traffic lights.
+
+The validation results also showed that small-object AP@50:95 was approximately 0.10,
+compared with approximately 0.34 for medium-sized objects.
+
+Additional classification errors included identifying a pedestrian countdown signal as a traffic
+light and incorrectly labeling some trucks and buses as cars. Because trucks and buses were
+excluded from the target categories, the model was not trained to distinguish them as separate
+classes.
+
+These observations demonstrate that object size, visual obstruction, and environmental
+conditions can affect detection performance. However, separate quantitative experiments for
+individual weather and lighting conditions were not conducted.
+
+\subsection{Implementation Challenges and Limitations}
+
+One technical challenge involved compatibility between the pinned YOLOv5 implementation
+and newer versions of Python, PyTorch, NumPy, and Pillow. Compatibility adjustments were
+necessary to support checkpoint loading and existing numerical operations. Upstream plotting
+was disabled because of changes to the Pillow library, while training history was retained in CSV
+format.
+
+The limited training dataset and imbalance between object categories may also have contributed
+to differences in detection performance.
+
+Furthermore, the inference speed measurements were collected on an AMD Ryzen 9 9950X
+desktop CPU. GPU inference speed was not measured, so the reported processing times should
+not be generalized to other hardware.
+
+The model was not independently evaluated using different camera mounting positions,
+geographic regions, fog conditions, or original dashcam footage collected by the team.
+Therefore, the results describe performance within the selected BDD100K dataset rather than
+demonstrating reliability across all driving environments.
+
+\section{Conclusion}
+
+This project successfully implemented and evaluated a deep learning object detection pipeline
+for identifying cars, pedestrians, and traffic lights in dashcam images. By fine-tuning YOLOv5s
+using a carefully prepared subset of BDD100K, we demonstrated how an existing pretrained
+model could be adapted to a specific computer vision application. The completed baseline model
+achieved a held-out test mAP@50 of 52.6\%, precision of 62.4\%, and recall of 60.7\%. The
+system also processed images at approximately 38 images per second on the evaluated desktop
+CPU.
+
+One of the most important findings was the trade-off between detection accuracy and
+computational efficiency. Increasing the input resolution improved overall detection
+performance, particularly for smaller objects, but nearly doubled inference latency. Based on our
+predefined experimental criteria, the original $640 \times 640$ resolution was retained. The project also
+demonstrated the importance of preventing data leakage, maintaining reproducible experimental
+configurations, and evaluating a model using both quantitative metrics and individual detection
+examples.
+
+Although the primary implementation objectives were completed, there are several
+opportunities for future improvement. Training with a larger dataset or for additional epochs may
+improve detection accuracy. Further experimentation with higher-resolution training could help
+address the difficulty of detecting small objects. Future work could also include evaluating
+performance separately under nighttime, rain, and snow conditions, measuring GPU inference
+speed, and testing the model on original dashcam footage collected by the team.
+
+Overall, this
+project provided practical experience with dataset preparation, transfer learning, deep learning
+frameworks, object detection evaluation, and experimental decision-making. The results
+demonstrate the potential of lightweight object detection models while highlighting the
+limitations that must be addressed before applying such systems to safety-critical driving
+applications.
+
+\section{Group Contributions}
+
+\begin{itemize}[nosep,leftmargin=1.2em]
+  \item \textbf{Angus Thomas:} Project Report and Documentation
+  \item \textbf{Marc Benamou:} Model Training and Presentation Development
+  \item \textbf{Aaron Sisourath:} Presentation Development and Speaker Notes
+\end{itemize}
+
+\section*{References}
+\begingroup\footnotesize
+\begin{enumerate}[label={[\arabic*]},nosep,leftmargin=2em]
+  \item F.~Yu et al., ``BDD100K: A Diverse Driving Dataset for Heterogeneous Multitask Learning,''
+    in \emph{Proc.\ IEEE/CVF Conf.\ Computer Vision and Pattern Recognition (CVPR)}, 2020.
+    \url{https://bdd-data.berkeley.edu/}. Images and 2018 labels downloaded from the
+    authors' mirror, \url{http://dl.yf.io/bdd100k/}.
+  \item J.~Redmon, S.~Divvala, R.~Girshick, and A.~Farhadi, ``You Only Look Once: Unified,
+    Real-Time Object Detection,'' in \emph{Proc.\ IEEE Conf.\ Computer Vision and Pattern
+    Recognition (CVPR)}, 2016.
+  \item Ultralytics, ``YOLOv5,'' release v7.0, 2022, source code and pretrained
+    \texttt{yolov5s.pt} weights. \url{https://github.com/ultralytics/yolov5/releases/tag/v7.0}
+  \item T.-Y.~Lin et al., ``Microsoft COCO: Common Objects in Context,'' in \emph{Proc.\
+    European Conf.\ Computer Vision (ECCV)}, 2014.
+  \item COCO API, ``pycocotools: Microsoft COCO Evaluation Tools.''
+    \url{https://github.com/cocodataset/cocoapi}
+  \item PyTorch, ``PyTorch Documentation.'' \url{https://pytorch.org/docs/}
+  \item OpenCV, ``OpenCV Documentation.'' \url{https://docs.opencv.org/}
+  \item Project repository, ``CS 4337 Driving Scene Object Detection.''
+    \url{https://github.com/DiSaber/cs4337_project}
+  \item Project Colab notebook, ``Baseline training on Google Colab.''
+    \url{https://github.com/DiSaber/cs4337_project/blob/main/notebooks/t015_baseline_colab.ipynb}
+\end{enumerate}
+\endgroup
+
+\end{document}

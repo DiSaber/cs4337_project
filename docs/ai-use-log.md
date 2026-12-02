@@ -4,6 +4,22 @@ Record a concise entry for each completed AI-assisted feature or task: date, tas
 assistance used, and review or verification performed. Exact conversations and responses
 do not need to be included.
 
+## 2026-12-02: Report LaTeX conversion (T029 part)
+
+- Task: Convert the students' Google Docs report draft to LaTeX and tidy its layout.
+- Assistance: Claude Code typeset the draft in `docs/report/report.tex` (two columns,
+  booktabs tables, roles on the front page) and redrew both figures from recorded
+  results with `docs/report/figures/make_figures.py`. It fixed spelling only
+  ("Sisourauth", "Developement", "NVDIA", "interference" for "inference") and added
+  figure captions and two table titles. At the students' request it split the opening
+  section into Introduction (first paragraph) and Project Overview without changing the
+  text, completed the references (YOLO and COCO papers, YOLOv5 v7.0 release, the BDD100K
+  mirror actually used, the Colab notebook) and added the notebook link to the front
+  page. It did not write or rewrite report prose.
+- Verification: Every number in the draft was checked against `results/experiments.md`
+  and `results/comparison.md`; the PDF builds without errors and was rendered and
+  inspected. It is 4 pages, so students still need to cut it to 3.
+
 ## 2026-11-12: Slide deck draft (T032 part)
 
 - Task: Turn the presentation outline into an editable PowerPoint deck for Google Slides.
