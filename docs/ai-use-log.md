@@ -4,6 +4,18 @@ Record a concise entry for each completed AI-assisted feature or task: date, tas
 assistance used, and review or verification performed. Exact conversations and responses
 do not need to be included.
 
+## 2026-11-12: Slide deck draft (T032 part)
+
+- Task: Turn the presentation outline into an editable PowerPoint deck for Google Slides.
+- Assistance: Claude Code generated `docs/presentation/slides.pptx` (11 slides) from
+  `docs/presentation/slides.md`: short factual slide text, a native per-class chart,
+  diagrams, gray placeholder images where the run images go, and speaker notes with a
+  `[NAME]` placeholder, target time and key facts. No spoken script was written.
+- Verification: Numbers checked against `results/experiments.md` and
+  `results/comparison.md`; the file passed the pptx skill's validator, and every slide was
+  rendered and inspected for overflow. Not yet opened in Google Slides. Real images,
+  speakers, rehearsal and recording are still pending.
+
 ## 2026-11-11: Presentation outline (T032 part)
 
 - Task: Draft the presentation structure from measured results.

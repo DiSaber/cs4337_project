@@ -187,9 +187,14 @@ references slide.
 
 ## Checklist before recording
 
+Final deck: `docs/presentation/slides.pptx`. Due
+November 25, 2026 with the YouTube link in the Canvas comments.
+
 - [ ] Rewrite every `SAMPLE:` line in your own words; delete the prefix.
-- [ ] Fill in names and roles on the title slide.
-- [ ] Copy the chosen images from `artifacts/` into the deck.
-- [ ] Make the per-class chart from the table on slide 6.
+- [x] Fill in names and roles on the title slide.
+- [ ] Replace the seven gray image placeholders (right-click > Replace image); each
+      slide's speaker notes name the file.
+- [x] Make the per-class chart from the table on slide 6.
+- [ ] Put each speaker's name in the notes (`SPEAKER: [NAME — fill in]`).
 - [ ] Rehearse once with a timer (target about 8.5 minutes, must be 5–10).
 - [ ] Check slide text is readable on the recording and the audio is clear.

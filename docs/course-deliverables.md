@@ -13,9 +13,9 @@ the total.
 
 | GitHub account | Name | Role(s) |
 | --- | --- | --- |
-| DiSaber | Marc Benamou | _to fill in_ |
-| Axrtx | _to fill in_ | _to fill in_ |
-| aaronsisourath | _to fill in_ | _to fill in_ |
+| DiSaber | Marc Benamou | Training |
+| Axrtx | Angus Thoms | Report |
+| aaronsisourath | Aaron Sisourath | Training & Slides |
 
 - Report submitter (one person uploads for the team): **_to decide_**
 - Names and roles must also appear on the report's front page (FR-027).
@@ -25,7 +25,7 @@ the total.
 | Item | Date | Source | Status |
 | --- | --- | --- | --- |
 | Report PDF upload | December 2, 2026, 11:59 p.m. (displayed) | Saved `Submit-ProjectReport.htm` | Timezone not established; check Canvas before relying on it |
-| Presentation slides and video | Not given | Presentation rubric has no date | Check the presentation assignment in Canvas |
+| Presentation slides and video (YouTube link in Canvas comments) | November 25, 2026 | Team (Marc Benamou, 2026-11-12); Canvas presentation assignment text | Canvas text prints "November 25, 2025" (likely a stale year) and says "no extensions"; confirm in Canvas |
 | Top 10 audience responses | Not given | Presentation rubric | Check Canvas once peer feedback opens |
 
 ## Links and access
@@ -82,7 +82,7 @@ action not yet done).
 | 030 | This checklist | D7 | done | This file |
 | 031 | One team member uploads the PDF on time | D7 | pending | Student action |
 | 032 | Hosting/account conflict resolved with instructor | D7 | pending | See above; student action |
-| 033 | 5–10 minute presentation recording | D8 | pending | Outline in `docs/presentation/slides.md`; slides and recording are student work |
+| 033 | 5–10 minute presentation recording | D8 | pending | Outline in `docs/presentation/slides.md`; final deck `docs/presentation/slides.pptx`; recording is student work |
 | 034 | Readable slides, audible speech, rehearsal review | D8 | pending | Student action |
 | 035 | Slides in Canvas, Unlisted YouTube link, incognito test | D8 | pending | Student action |
 | 036 | Top 10 audience questions answered | D8 | pending | After peer feedback |
